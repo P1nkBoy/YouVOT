@@ -75,6 +75,9 @@ jobs:
           fi
           unzip -q youtube.ipa -d extracted
           app=$(ls -d extracted/Payload/*.app | head -1)
+          exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          echo "=== FairPlay encryption check ==="
+          otool -l "$app/$exe" | grep -E 'LC_ENCRYPTION_INFO|cryptid'
           echo "YT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")" >> "$GITHUB_ENV"
           if [ -e "$app/Frameworks/YouVOT.dylib" ]; then
             echo "::error::This IPA already contains YouVOT. Start from an IPA without it."
